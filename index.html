@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecuador Real Estate Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <header class="bg-blue-800 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">🏢 InmoEcuador Manager</h1>
+            <p class="text-sm bg-blue-700 px-3 py-1 rounded">Currency: USD ($)</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 space-y-8">
+        
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-600">
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Total Properties</h3>
+                <p id="summary-total-properties" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-600">
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Monthly Rent Roll (USD)</h3>
+                <p id="summary-total-rent" class="text-3xl font-bold mt-2">$0.00</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-amber-500">
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Impuesto Predial Reminder</h3>
+                <p class="text-sm text-gray-600 mt-2">Pay in January for up to 10% municipal tax discount.</p>
+            </div>
+        </section>
+
+        <section class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">➕ Add New Property Asset</h2>
+            <form id="property-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Property Name / Identifier</label>
+                    <input type="text" id="prop-name" required placeholder="e.g., Condominio Salinas Apt 4B" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">City / Location (Ecuador Canton)</label>
+                    <input type="text" id="prop-city" required placeholder="e.g., Quito, Cuenca, Guayaquil" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Monthly Rent (USD)</label>
+                    <input type="number" id="prop-rent" required min="0" placeholder="0.00" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Monthly Alícuota / HOA Fee (USD)</label>
+                    <input type="number" id="prop-alicuota" required min="0" placeholder="e.g., 65.00" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tenant Full Name</label>
+                    <input type="text" id="prop-tenant" placeholder="Leave empty if vacant" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Annual Impuesto Predial Cost (USD)</label>
+                    <input type="number" id="prop-tax" min="0" placeholder="Estimated municipal tax" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+                <div class="md:col-span-2 flex justify-end">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded shadow transition duration-200">Save Property to Inventory</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">📋 Registered Ecuadorian Properties</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 border-b border-gray-200 text-gray-600 text-sm uppercase">
+                            <th class="p-3">Property & Location</th>
+                            <th class="p-3">Tenant Status</th>
+                            <th class="p-3">Monthly Rent</th>
+                            <th class="p-3">Alícuota (HOA)</th>
+                            <th class="p-3">Annual Predial</th>
+                            <th class="p-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="properties-table-body" class="divide-y divide-gray-100">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 text-center py-6 text-xs mt-12">
+        <p>Built with Tailwind CSS & Native Browser LocalStorage API (100% Free & Open Source).</p>
+        <p class="mt-1">Note: Rental laws in Ecuador require written leases for amounts over basic salary ($450+) to be registered at the Municipality.</p>
+    </footer>
+
+    <script>
+        // Array acting as our local database runtime.
+        let properties = [];
+
+        // --- Core Functions ---
+
+        // 1. Load Data from Browser Storage on startup
+        function loadData() {
+            const savedData = localStorage.getItem('ecuador_properties');
+            if (savedData) {
+                // Parse string back into JavaScript Objects
+                properties = JSON.parse(savedData);
+            } else {
+                // Seed database placeholder if empty
+                properties = [];
+            }
+            renderDashboard();
+        }
+
+        // 2. Save current snapshot of properties array to LocalStorage
+        function saveData() {
+            localStorage.setItem('ecuador_properties', JSON.stringify(properties));
+            renderDashboard();
+        }
+
+        // 3. Handle Form Submission to generate a new entry
+        document.getElementById('property-form').addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevents page from doing a hard reload
+
+            // Extract inputs and build dictionary item
+            const newProperty = {
+                id: Date.now().toString(), // Generate clean unique ID stamp
+                name: document.getElementById('prop-name').value,
+                city: document.getElementById('prop-city').value,
+                rent: parseFloat(document.getElementById('prop-rent').value) || 0,
+                alicuota: parseFloat(document.getElementById('prop-alicuota').value) || 0,
+                tenant: document.getElementById('prop-tenant').value.trim(),
+                tax: parseFloat(document.getElementById('prop-tax').value) || 0
+            };
+
+            // Inject into global registry array
+            properties.push(newProperty);
+            saveData();
+
+            // Wipe input values so user can add another without manual erasing
+            document.getElementById('property-form').reset();
+        });
+
+        // 4. Delete property function matching accurate unique ID strings
+        function deleteProperty(id) {
+            if (confirm("Are you sure you want to remove this property record from your system?")) {
+                properties = properties.filter(item => item.id !== id);
+                saveData();
+            }
+        }
+
+        // 5. Compute numbers and update UI components dynamically
+        function renderDashboard() {
+            const tbody = document.getElementById('properties-table-body');
+            tbody.innerHTML = ''; // Wipe existing HTML markup to rebuild smoothly
+
+            let totalRentRoll = 0;
+
+            // Handle clean empty UI states
+            if (properties.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-6 text-gray-400 italic">No properties added yet. Fill out the form above to get started.</td></tr>`;
+                document.getElementById('summary-total-properties').innerText = '0';
+                document.getElementById('summary-total-rent').innerText = '$0.00';
+                return;
+            }
+
+            // Loop and parse HTML template syntax values
+            properties.forEach(prop => {
+                totalRentRoll += prop.rent;
+
+                const isVacant = prop.tenant === "";
+                const tenantDisplay = isVacant 
+                    ? `<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-medium">Vacant</span>` 
+                    : `<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">${prop.tenant}</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3">
+                        <div class="font-bold text-gray-800">${prop.name}</div>
+                        <div class="text-xs text-gray-500">${prop.city}, Ecuador</div>
+                    </td>
+                    <td class="p-3">${tenantDisplay}</td>
+                    <td class="p-3 font-semibold text-gray-700">$${prop.rent.toFixed(2)}</td>
+                    <td class="p-3 text-gray-600">$${prop.alicuota.toFixed(2)}</td>
+                    <td class="p-3 text-gray-600">$${prop.tax.toFixed(2)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteProperty('${prop.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1 rounded text-sm font-medium transition">
+                            Delete
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Refresh metric counters inside top display components
+            document.getElementById('summary-total-properties').innerText = properties.length;
+            document.getElementById('summary-total-rent').innerText = `$${totalRentRoll.toFixed(2)}`;
+        }
+
+        // Trigger loading routine when document completely renders on viewport
+        window.onload = loadData;
+    </script>
+</body>
+</html>

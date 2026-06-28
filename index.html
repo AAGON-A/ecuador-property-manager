@@ -3,201 +3,280 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ecuador Real Estate Manager</title>
+    <title>Ecuador Real Estate Manager & Projector</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans">
 
-    <header class="bg-blue-800 text-white p-4 shadow-md">
+    <header class="bg-blue-900 text-white p-4 shadow-md">
         <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-2xl font-bold">🏢 InmoEcuador Manager</h1>
-            <p class="text-sm bg-blue-700 px-3 py-1 rounded">Currency: USD ($)</p>
+            <h1 class="text-2xl font-bold">🏢 InmoEcuador Pro</h1>
+            <p class="text-sm bg-blue-800 px-3 py-1 rounded">Currency: USD ($)</p>
         </div>
     </header>
 
     <main class="container mx-auto p-4 md:p-8 space-y-8">
         
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-600">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Total Properties</h3>
-                <p id="summary-total-properties" class="text-3xl font-bold mt-2">0</p>
-            </div>
-            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-600">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Monthly Rent Roll (USD)</h3>
-                <p id="summary-total-rent" class="text-3xl font-bold mt-2">$0.00</p>
-            </div>
-            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-amber-500">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Impuesto Predial Reminder</h3>
-                <p class="text-sm text-gray-600 mt-2">Pay in January for up to 10% municipal tax discount.</p>
-            </div>
-        </section>
-
         <section class="bg-white p-6 rounded-lg shadow">
-            <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">➕ Add New Property Asset</h2>
-            <form id="property-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h2 class="text-xl font-bold mb-4 text-blue-900 border-b pb-2">➕ Property Details & Growth Variables</h2>
+            <form id="property-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Property Name / Identifier</label>
-                    <input type="text" id="prop-name" required placeholder="e.g., Condominio Salinas Apt 4B" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border focus:ring-blue-500 focus:border-blue-500">
+                    <label class="block text-sm font-medium text-gray-700">Property Name</label>
+                    <input type="text" id="prop-name" required placeholder="e.g., Suite San Patricio Cumbayá" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">City / Location (Ecuador Canton)</label>
-                    <input type="text" id="prop-city" required placeholder="e.g., Quito, Cuenca, Guayaquil" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                    <label class="block text-sm font-medium text-gray-700">Current Purchase/Market Value (USD)</label>
+                    <input type="number" id="prop-value" required min="0" placeholder="e.g., 120000" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Monthly Rent (USD)</label>
-                    <input type="number" id="prop-rent" required min="0" placeholder="0.00" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                    <label class="block text-sm font-medium text-gray-700">Current Monthly Rent (USD)</label>
+                    <input type="number" id="prop-rent" required min="0" placeholder="e.g., 650" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Monthly Alícuota / HOA (USD)</label>
+                    <input type="number" id="prop-alicuota" required min="0" placeholder="e.g., 80" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Monthly Alícuota / HOA Fee (USD)</label>
-                    <input type="number" id="prop-alicuota" required min="0" placeholder="e.g., 65.00" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                    <label class="block text-sm font-medium text-gray-700">Annual Impuesto Predial (USD)</label>
+                    <input type="number" id="prop-tax" required min="0" placeholder="e.g., 150" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Tenant Full Name</label>
-                    <input type="text" id="prop-tenant" placeholder="Leave empty if vacant" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+
+                <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                    <label class="block text-sm font-medium text-blue-900 font-bold">Annual Rent Increase (%)</label>
+                    <input type="number" id="prop-rent-growth" required step="0.1" min="0" placeholder="e.g., 3.5" class="mt-1 block w-full rounded border-gray-300 bg-white p-2 border">
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Annual Impuesto Predial Cost (USD)</label>
-                    <input type="number" id="prop-tax" min="0" placeholder="Estimated municipal tax" class="mt-1 block w-full rounded border-gray-300 bg-gray-50 p-2 border">
+                <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                    <label class="block text-sm font-medium text-blue-900 font-bold">Annual Property Appreciation / Plusvalía (%)</label>
+                    <input type="number" id="prop-value-growth" required step="0.1" min="0" placeholder="e.g., 4.0" class="mt-1 block w-full rounded border-gray-300 bg-white p-2 border">
                 </div>
-                <div class="md:col-span-2 flex justify-end">
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded shadow transition duration-200">Save Property to Inventory</button>
+                <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                    <label class="block text-sm font-medium text-gray-700">Annual Expense Inflation (%)</label>
+                    <input type="number" id="prop-expense-growth" required step="0.1" min="0" placeholder="e.g., 2.0" class="mt-1 block w-full rounded border-gray-300 bg-white p-2 border">
+                </div>
+
+                <div class="md:col-span-3 flex justify-end pt-2">
+                    <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded shadow transition">
+                        Calculate Asset & Plot Projections
+                    </button>
                 </div>
             </form>
         </section>
 
-        <section class="bg-white p-6 rounded-lg shadow">
-            <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">📋 Registered Ecuadorian Properties</h2>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-100 border-b border-gray-200 text-gray-600 text-sm uppercase">
-                            <th class="p-3">Property & Location</th>
-                            <th class="p-3">Tenant Status</th>
-                            <th class="p-3">Monthly Rent</th>
-                            <th class="p-3">Alícuota (HOA)</th>
-                            <th class="p-3">Annual Predial</th>
-                            <th class="p-3 text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="properties-table-body" class="divide-y divide-gray-100">
-                        </tbody>
-                </table>
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-lg shadow lg:col-span-1 max-h-[500px] overflow-y-auto">
+                <h2 class="text-lg font-bold mb-4 text-gray-700 border-b pb-2">Properties</h2>
+                <div id="properties-list" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow lg:col-span-2">
+                <h2 id="chart-title" class="text-lg font-bold mb-4 text-gray-700 border-b pb-2">10-Year Valuation & Revenue Trajectory</h2>
+                <div class="relative w-full h-[350px]">
+                    <canvas id="projectionChart"></canvas>
+                </div>
             </div>
         </section>
+
     </main>
 
-    <footer class="bg-gray-800 text-gray-400 text-center py-6 text-xs mt-12">
-        <p>Built with Tailwind CSS & Native Browser LocalStorage API (100% Free & Open Source).</p>
-        <p class="mt-1">Note: Rental laws in Ecuador require written leases for amounts over basic salary ($450+) to be registered at the Municipality.</p>
-    </footer>
-
     <script>
-        // Array acting as our local database runtime.
+        // Global Array Database stored securely to the local browser profile
         let properties = [];
+        let projectionChart = null; // Holds the live reference instance to our chart
 
-        // --- Core Functions ---
-
-        // 1. Load Data from Browser Storage on startup
-        function loadData() {
-            const savedData = localStorage.getItem('ecuador_properties');
+        // 1. Initial execution when web page loads up
+        window.onload = function() {
+            const savedData = localStorage.getItem('ecuador_portfolio_v2');
             if (savedData) {
-                // Parse string back into JavaScript Objects
                 properties = JSON.parse(savedData);
-            } else {
-                // Seed database placeholder if empty
-                properties = [];
             }
-            renderDashboard();
-        }
+            renderPropertiesList();
+            // Automatically select and display the first property if it exists
+            if(properties.length > 0) {
+                displayPropertyProjections(properties[0].id);
+            }
+        };
 
-        // 2. Save current snapshot of properties array to LocalStorage
-        function saveData() {
-            localStorage.setItem('ecuador_properties', JSON.stringify(properties));
-            renderDashboard();
-        }
-
-        // 3. Handle Form Submission to generate a new entry
+        // 2. Handle adding new properties from user submissions
         document.getElementById('property-form').addEventListener('submit', function(e) {
-            e.preventDefault(); // Prevents page from doing a hard reload
+            e.preventDefault();
 
-            // Extract inputs and build dictionary item
             const newProperty = {
-                id: Date.now().toString(), // Generate clean unique ID stamp
+                id: Date.now().toString(), // Generates an instant unique ID key
                 name: document.getElementById('prop-name').value,
-                city: document.getElementById('prop-city').value,
-                rent: parseFloat(document.getElementById('prop-rent').value) || 0,
-                alicuota: parseFloat(document.getElementById('prop-alicuota').value) || 0,
-                tenant: document.getElementById('prop-tenant').value.trim(),
-                tax: parseFloat(document.getElementById('prop-tax').value) || 0
+                initialValue: parseFloat(document.getElementById('prop-value').value),
+                initialRent: parseFloat(document.getElementById('prop-rent').value),
+                alicuota: parseFloat(document.getElementById('prop-alicuota').value),
+                tax: parseFloat(document.getElementById('prop-tax').value),
+                rentGrowth: parseFloat(document.getElementById('prop-rent-growth').value) / 100,
+                valueGrowth: parseFloat(document.getElementById('prop-value-growth').value) / 100,
+                expenseGrowth: parseFloat(document.getElementById('prop-expense-growth').value) / 100
             };
 
-            // Inject into global registry array
             properties.push(newProperty);
-            saveData();
-
-            // Wipe input values so user can add another without manual erasing
+            localStorage.setItem('ecuador_portfolio_v2', JSON.stringify(properties));
+            
             document.getElementById('property-form').reset();
+            renderPropertiesList();
+            displayPropertyProjections(newProperty.id); // View the new item immediately
         });
 
-        // 4. Delete property function matching accurate unique ID strings
-        function deleteProperty(id) {
-            if (confirm("Are you sure you want to remove this property record from your system?")) {
-                properties = properties.filter(item => item.id !== id);
-                saveData();
-            }
-        }
+        // 3. Render side selection list of all properties
+        function renderPropertiesList() {
+            const container = document.getElementById('properties-list');
+            container.innerHTML = '';
 
-        // 5. Compute numbers and update UI components dynamically
-        function renderDashboard() {
-            const tbody = document.getElementById('properties-table-body');
-            tbody.innerHTML = ''; // Wipe existing HTML markup to rebuild smoothly
-
-            let totalRentRoll = 0;
-
-            // Handle clean empty UI states
             if (properties.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-6 text-gray-400 italic">No properties added yet. Fill out the form above to get started.</td></tr>`;
-                document.getElementById('summary-total-properties').innerText = '0';
-                document.getElementById('summary-total-rent').innerText = '$0.00';
+                container.innerHTML = '<p class="text-sm italic text-gray-400">No properties on file. Add one above.</p>';
                 return;
             }
 
-            // Loop and parse HTML template syntax values
             properties.forEach(prop => {
-                totalRentRoll += prop.rent;
-
-                const isVacant = prop.tenant === "";
-                const tenantDisplay = isVacant 
-                    ? `<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-medium">Vacant</span>` 
-                    : `<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">${prop.tenant}</span>`;
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-gray-50 transition-colors";
-                tr.innerHTML = `
-                    <td class="p-3">
-                        <div class="font-bold text-gray-800">${prop.name}</div>
-                        <div class="text-xs text-gray-500">${prop.city}, Ecuador</div>
-                    </td>
-                    <td class="p-3">${tenantDisplay}</td>
-                    <td class="p-3 font-semibold text-gray-700">$${prop.rent.toFixed(2)}</td>
-                    <td class="p-3 text-gray-600">$${prop.alicuota.toFixed(2)}</td>
-                    <td class="p-3 text-gray-600">$${prop.tax.toFixed(2)}</td>
-                    <td class="p-3 text-center">
-                        <button onclick="deleteProperty('${prop.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1 rounded text-sm font-medium transition">
-                            Delete
-                        </button>
-                    </td>
+                const div = document.createElement('div');
+                div.className = "p-3 bg-gray-50 rounded hover:bg-blue-50 border border-gray-200 cursor-pointer flex justify-between items-center transition";
+                // Clicking the container switches the chart target to this property
+                div.setAttribute('onclick', `displayPropertyProjections('${prop.id}')`);
+                
+                div.innerHTML = `
+                    <div>
+                        <div class="font-bold text-sm text-gray-800">${prop.name}</div>
+                        <div class="text-xs text-gray-500">Valued at: $${prop.initialValue.toLocaleString()}</div>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteProperty('${prop.id}')" class="text-xs text-red-500 hover:text-red-700 font-semibold ml-2">
+                        Delete
+                    </button>
                 `;
-                tbody.appendChild(tr);
+                container.appendChild(div);
             });
-
-            // Refresh metric counters inside top display components
-            document.getElementById('summary-total-properties').innerText = properties.length;
-            document.getElementById('summary-total-rent').innerText = `$${totalRentRoll.toFixed(2)}`;
         }
 
-        // Trigger loading routine when document completely renders on viewport
-        window.onload = loadData;
+        // 4. Safely delete records
+        function deleteProperty(id) {
+            if(confirm("Permanently delete this property record?")) {
+                properties = properties.filter(p => p.id !== id);
+                localStorage.setItem('ecuador_portfolio_v2', JSON.stringify(properties));
+                renderPropertiesList();
+                // Clear out or reset layout views smoothly
+                if(properties.length > 0) {
+                    displayPropertyProjections(properties[0].id);
+                } else {
+                    if(projectionChart) projectionChart.destroy();
+                }
+            }
+        }
+
+        // 5. THE CALCULATION ENGINE: Compels exponential math over 10 years and plots the data
+        function displayPropertyProjections(id) {
+            const prop = properties.find(p => p.id === id);
+            if (!prop) return;
+
+            // Change chart panel header string to match context
+            document.getElementById('chart-title').innerText = `10-Year Outlook for: ${prop.name}`;
+
+            // Initialize standard mathematical array slots for Year 0 through Year 10
+            let labels = [];
+            let propertyValueTrend = [];
+            let annualGrossRentTrend = [];
+            let annualNetProfitTrend = [];
+
+            // Run structural loops step by step to calculate compounding interest formulas
+            for (let year = 0; year <= 10; year++) {
+                labels.push(`Year ${year}`);
+
+                // Compounding Asset Value Growth (Plusvalía) Formula: Principle * (1 + rate)^year
+                let currentVal = prop.initialValue * Math.pow((1 + prop.valueGrowth), year);
+                propertyValueTrend.push(Math.round(currentVal));
+
+                // Compounding Rental Growth Rate over 12 billing cycles
+                let monthlyRentThisYear = prop.initialRent * Math.pow((1 + prop.rentGrowth), year);
+                let annualGrossRent = monthlyRentThisYear * 12;
+                annualGrossRentTrend.push(Math.round(annualGrossRent));
+
+                // Calculate ongoing operational overhead adjusted for custom inflation inputs
+                let monthlyAlicuotaThisYear = prop.alicuota * Math.pow((1 + prop.expenseGrowth), year);
+                let annualTaxThisYear = prop.tax * Math.pow((1 + prop.expenseGrowth), year);
+                let totalExpensesThisYear = (monthlyAlicuotaThisYear * 12) + annualTaxThisYear;
+
+                // Net return = total gross rent minus structural operational expenses
+                let annualNetProfit = annualGrossRent - totalExpensesThisYear;
+                annualNetProfitTrend.push(Math.round(annualNetProfit));
+            }
+
+            // If a previous chart instance is taking up memory on screen, clean it off to prevent visual overlapping glitching
+            if (projectionChart) {
+                projectionChart.destroy();
+            }
+
+            // Access context to mount new multi-axis visual representation lines
+            const ctx = document.getElementById('projectionChart').getContext('2d');
+            projectionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Property Market Value ($)',
+                            data: propertyValueTrend,
+                            borderColor: 'rgb(29, 78, 216)', // Blue line
+                            backgroundColor: 'rgba(29, 78, 216, 0.1)',
+                            yAxisID: 'yLocationValue', // Maps to right-hand high-scale axis
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Annual Gross Rent ($)',
+                            data: annualGrossRentTrend,
+                            borderColor: 'rgb(22, 163, 74)', // Green line
+                            backgroundColor: 'transparent',
+                            yAxisID: 'yRevenueValue', // Maps to left-hand scale
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Annual Net Take-home ($)',
+                            data: annualNetProfitTrend,
+                            borderColor: 'rgb(217, 119, 6)', // Amber line
+                            backgroundColor: 'transparent',
+                            yAxisID: 'yRevenueValue', // Maps to left-hand scale
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        // Left Y-Axis to monitor rent and profit numbers accurately
+                        yRevenueValue: {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Annual Cash Flow / Revenue (USD)'
+                            },
+                            ticks: {
+                                callback: function(value) { return '$' + value.toLocaleString(); }
+                            }
+                        },
+                        // Right Y-Axis to prevent massive property valuation numbers from shrinking the cash flow lines to flatlines
+                        yLocationValue: {
+                            type: 'linear',
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Total Asset Portfolio Value (USD)'
+                            },
+                            grid: {
+                                drawOnChartArea: false // Avoids overlapping grid line confusion
+                            },
+                            ticks: {
+                                callback: function(value) { return '$' + value.toLocaleString(); }
+                            }
+                        }
+                    }
+                }
+            });
+        }
     </script>
 </body>
 </html>
